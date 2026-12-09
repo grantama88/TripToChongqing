@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Informasi Peserta</title>
+  <!-- Pustaka SheetJS untuk membaca file .xlsx langsung di browser -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f0f5fb;
+      color: #1e293b;
+      padding: 24px 16px 40px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 28px rgba(8, 87, 195, 0.08);
+      border-top: 5px solid #0857c3;
+    }
+    h1 {
+      text-align: center;
+      color: #0857c3;
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.92rem;
+      margin: 0 0 22px;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus {
+      border-color: #0857c3;
+    }
+    .search-box select {
+      padding: 12px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: #334155;
+      outline: none;
+    }
+    .search-box button {
+      padding: 12px 20px;
+      background: #0857c3;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .search-box button:hover {
+      background: #06449b;
+    }
+    .status {
+      font-size: 0.86rem;
+      color: #64748b;
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+    .result-card {
+      background: #f8fbff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid #0857c3;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #dbeafe;
+    }
+    .card-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .badge-batch {
+      background: #0857c3;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.93rem;
+    }
+    .result-row:last-child {
+      border-bottom: none;
+    }
+    .result-label {
+      font-weight: 600;
+      color: #475569;
+    }
+    .result-value {
+      text-align: right;
+      color: #0f172a;
+      font-weight: 500;
+    }
+    .info-section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .info-section h2 {
+      font-size: 1.05rem;
+      color: #0857c3;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .schedule-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .schedule-box strong {
+      color: #0857c3;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #0857c3;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid #bfdbfe;
+      transition: background 0.2s;
+    }
+    .btn-link:hover {
+      background: #dbeafe;
+    }
+    .contacts {
+      text-align: center;
+      font-size: 0.87rem;
+      color: #475569;
+      line-height: 1.65;
+    }
+    @media (max-width: 540px) {
+      .search-box {
+        flex-direction: column;
+      }
+      .schedule-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-row {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .result-value {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- UBAH JUDUL ACARA DI SINI -->
+    <h1>CEK JADWAL, BIS &amp; KAMAR PESERTA</h1>
+    <p class="subtitle">Ketik nama lengkap atau sebagian nama untuk melihat detail keberangkatan</p>
+
+    <div class="search-box">
+      <input type="text" id="keyword" placeholder="Contoh: Wahyudi atau Ignatius..." autocomplete="off" />
+      <select id="filterBatch" aria-label="Filter Batch">
+        <option value="ALL">Semua Batch</option>
+        <option value="Batch 1">Batch 1</option>
+        <option value="Batch 2">Batch 2</option>
+      </select>
+      <button id="btnCari" type="button">Cari Data</button>
+    </div>
+
+    <div id="status" class="status">Memuat Master Data Peserta.xlsx...</div>
+    <div id="hasil"></div>
+
+    <!-- INFORMASI JADWAL PER BATCH (SESUAI DATA EXCEL) -->
+    <div class="info-section">
+      <h2>Jadwal Keberangkatan &amp; Kepulangan</h2>
+      <div class="schedule-grid">
+        <div class="schedule-box">
+          <strong>Batch 1</strong>
+          Berangkat: Minggu, 3 Jan 2027 (00:20)<br />
+          Pulang: Jumat, 8 Jan 2027 (13.30)
+        </div>
+        <div class="schedule-box">
+          <strong>Batch 2</strong>
+          Berangkat: Minggu, 3 Jan 2027 (03.05)<br />
+          Pulang: Jumat, 8 Jan 2027 (17.30)
+        </div>
+      </div>
+
+      <!-- OPSIONAL: GANTI ATAU HAPUS TOMBOL DOKUMEN DI BAWAH INI -->
+      <div class="links">
+        <a class="btn-link" href="./rundown.pdf" target="_blank" rel="noopener">Unduh Rundown &amp; Panduan Perjalanan (PDF)</a>
+      </div>
+
+      <div class="contacts">
+        <div><strong>PIC Panitia 1:</strong> Nama Koordinator (0812-3456-7890)</div>
+        <div><strong>PIC Panitia 2:</strong> Nama Admin (0812-0000-1111)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dataMaster = [];
+    const statusEl = document.getElementById("status");
+    const hasilEl = document.getElementById("hasil");
+    const inputEl = document.getElementById("keyword");
+    const batchEl = document.getElementById("filterBatch");
+    const btnCari = document.getElementById("btnCari");
+
+    // Merapikan spasi ganda atau spasi di ujung teks (misal "Bis  #1" -> "Bis #1")
+    function rapikanTeks(val) {
+      if (val === null || val === undefined) return "-";
+      const str = String(val).replace(/\s+/g, " ").trim();
+      return str === "" ? "-" : str;
+    }
+
+    // Mengubah format tanggal Excel "3-Jan-27" menjadi format Indonesia yang mudah dibaca
+    function formatTanggalIndo(teks) {
+      const bersih = rapikanTeks(teks);
+      const match = bersih.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+      if (!match) return bersih;
+
+      const bulanMap = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+      const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const namaBulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      const tgl = parseInt(match[1], 10);
+      const blnIdx = bulanMap[match[2].toLowerCase()];
+      let thn = parseInt(match[3], 10);
+      if (thn < 100) thn += 2000;
+
+      if (blnIdx === undefined) return bersih;
+      const dateObj = new Date(thn, blnIdx, tgl);
+      return `${namaHari[dateObj.getDay()]}, ${tgl} ${namaBulan[blnIdx]} ${thn}`;
+    }
+
+    async function muatExcel() {
+      try {
+        // Mengambil file "Master Data Peserta.xlsx" langsung dari repository
+        const response = await fetch("./Master%20Data%20Peserta.xlsx?v=" + Date.now());
+        if (!response.ok) throw new Error("File Excel tidak ditemukan.");
+
+        const buffer = await response.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: "-", raw: false });
+
+        // Normalisasi nama kolom (menghapus spasi berlebih seperti "Batch ")
+        dataMaster = rawRows.map((row) => {
+          const cleanRow = {};
+          Object.keys(row).forEach((key) => {
+            cleanRow[key.trim()] = rapikanTeks(row[key]);
+          });
+          return cleanRow;
+        });
+
+        statusEl.textContent = `Data siap (${dataMaster.length} peserta). Ketik nama lalu klik Cari Data.`;
+      } catch (err) {
+        statusEl.textContent = "Gagal memuat Master Data Peserta.xlsx. Pastikan file sudah di-upload ke repository.";
+        console.error(err);
+      }
+    }
+
+    function cariData() {
+      const kataKunci = inputEl.value.trim().toLowerCase();
+      const filterBatch = batchEl.value;
+      hasilEl.innerHTML = "";
+
+      if (!kataKunci && filterBatch === "ALL") {
+        statusEl.textContent = "Masukkan nama peserta terlebih dahulu (atau pilih Batch tertentu).";
+        return;
+      }
+
+      const cocok = dataMaster.filter((item) => {
+        const namaCocok = !kataKunci || (item["Nama"] || "").toLowerCase().includes(kataKunci);
+        const batchCocok = filterBatch === "ALL" || (item["Batch"] || "") === filterBatch;
+        return namaCocok && batchCocok;
+      });
+
+      if (cocok.length === 0) {
+        statusEl.textContent = `Data untuk "${inputEl.value.trim()}" tidak ditemukan.`;
+        return;
+      }
+
+      statusEl.textContent = `Ditemukan ${cocok.length} peserta:`;
+
+      cocok.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "result-card";
+
+        const berangkat = `${formatTanggalIndo(item["Tanggal Pergi"])} • Pukul ${item["Waktu Pergi"]}`;
+        const pulang = `${formatTanggalIndo(item["Tanggal Pulang"])} • Pukul ${item["Waktu Pulang"]}`;
+
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="card-name">${item["Nama"]}</span>
+            <span class="badge-batch">${item["Batch"]}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Posisi / Status</span>
+            <span class="result-value">${item["Posisi"]}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Keberangkatan</span>
+            <span class="result-value">${berangkat}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Kepulangan</span>
+            <span class="result-value">${pulang}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Nomor Bis</span>
+            <span class="result-value">${item["Nomor Bis"]}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Partner Kamar</span>
+            <span class="result-value">${item["Partner Kamar"]}</span>
+          </div>
+        `;
+
+        hasilEl.appendChild(card);
+      });
+    }
+
+    btnCari.addEventListener("click", cariData);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") cariData();
+    });
+    batchEl.addEventListener("change", () => {
+      if (inputEl.value.trim() || batchEl.value !== "ALL") cariData();
+    });
+
+    muatExcel();
+  </script>
+</body>
+</html>
