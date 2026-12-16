@@ -225,7 +225,13 @@
         <option value="Batch 1">Batch 1</option>
         <option value="Batch 2">Batch 2</option>
       </select>
-      <button id="btnCari" type="button">Cari Data</button>
+      <select id="filterBis" aria-label="Filter Nomor Bis">
+        <option value="ALL">Semua Bis</option>
+      </select>
+      <div class="btn-group">
+        <button id="btnCari" class="btn-cari" type="button">Cari Data</button>
+        <button id="btnReset" class="btn-reset" type="button">Reset</button>
+      </div>
     </div>
 
     <div id="status" class="status">Memuat Master Data Peserta.xlsx...</div>
